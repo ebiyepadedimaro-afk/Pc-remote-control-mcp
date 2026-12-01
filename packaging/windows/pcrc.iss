@@ -91,7 +91,7 @@ begin
   // predates the [Registry] PATH update above. Give the app this install
   // folder on its PATH so it finds pcrc-server.exe on its first launch.
   AppPath := ExpandConstant('{app}');
-  ProcPath := ExpandConstant('{env:PATH}');
+  ProcPath := ExpandConstant('{%PATH}');
   if ProcPath <> '' then
     AppPath := AppPath + ';' + ProcPath;
   SetEnvironmentVariableW('PATH', AppPath);
