@@ -87,7 +87,7 @@ Each release also carries ready-to-install desktop packages built in CI:
 | Platform | Package | What it installs |
 |---|---|---|
 | Linux | `pc-remote-control_<version>_amd64.deb` | `/usr/bin/pcrc-server`, the nsh desktop app under `/opt/pc-remote-control`, an application-menu entry and icon. Install with `sudo apt install ./pc-remote-control_<version>_amd64.deb` (depends on GTK 4). |
-| Windows | `PC-Remote-Control-Setup-<version>.exe` | Per-user Inno Setup installer: the desktop app (`PCRemoteControl.exe` + nsh bundle), `pcrc-server.exe`, Start-menu/desktop shortcuts, and the install folder added to the user `PATH` (no admin needed). A `*-windows-portable.zip` is published too. |
+| Windows | `PC-Remote-Control-Setup-<version>.exe` | Per-user Inno Setup installer: the desktop app (`PCRemoteControl.exe` + nsh bundle), `pcrc-server.exe`, Start-menu/desktop shortcuts, and the install folder added to the user `PATH` (no admin needed). Two **Remote access** tasks (checked by default) fetch the official `cloudflared.exe` and `ngrok.exe` next to the server and install Tailscale from its MSI, which asks for administrator approval (skip it, or run a silent install, to leave Tailscale out). A `*-windows-portable.zip` is published too. |
 | macOS | `PC-Remote-Control-<version>-macos-x86_64.dmg` | The `.app` with the server bundled in `Contents/Resources`; drag it to Applications. Ad-hoc signed, so right-click → Open the first time (Gatekeeper). |
 
 Standalone server binaries (`pcrc-server-*`) are still published for headless installs: extract one, put it on
@@ -191,7 +191,9 @@ offers a one-click "Enable bearer token" step first. Point clients at the tunnel
 ```
 
 Install the tunnel client you prefer (`cloudflared` needs no account for quick tunnels; `tailscale up` gives a
-private tailnet URL; ngrok needs an authtoken). For ngrok, either run
+private tailnet URL; ngrok needs an authtoken). On Windows the installer downloads `cloudflared.exe` and `ngrok.exe`
+next to the server and offers to install Tailscale; portable-zip users install the clients themselves. For ngrok,
+either run
 `ngrok config add-authtoken <token>` once, or paste the authtoken into the app's **Remote access** card — it is
 stored in the server config (file mode `0600`) and passed to the ngrok agent at launch.
 
