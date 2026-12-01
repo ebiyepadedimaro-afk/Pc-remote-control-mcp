@@ -1,12 +1,13 @@
 {
   "name": "PC Remote Control",
   "id": "com.pcrc.control",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "build": 1,
   "capabilities": {
     "process": {
       "execute": [
         "pcrc-server",
+        "pcrc-server.exe",
         "/usr/local/bin/pcrc-server",
         "/usr/bin/pcrc-server",
         "/Applications/PC Remote Control.app/Contents/Resources/pcrc-server"
@@ -15,6 +16,14 @@
         "PATH",
         "HOME",
         "USER",
+        "USERNAME",
+        "USERPROFILE",
+        "APPDATA",
+        "LOCALAPPDATA",
+        "ProgramFiles",
+        "ProgramFiles(x86)",
+        "ProgramW6432",
+        "SystemRoot",
         "LOGNAME",
         "SHELL",
         "LANG",

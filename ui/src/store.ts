@@ -105,18 +105,10 @@ export async function detectBinary(): Promise<string> {
       // not readable/allowed; try the next one
     }
   }
-  // On Windows the installer puts pcrc-server.exe alongside the GUI app
-  // and adds that directory to PATH. Look for it in common locations.
-  if (process.platform === "win32") {
-    const winOnPath = [
-      `${home}\\AppData\\Local\\PC Remote Control\\pcrc-server.exe`,
-      "C:\\Program Files\\PC Remote Control\\pcrc-server.exe",
-      "C:\\Program Files (x86)\\PC Remote Control\\pcrc-server.exe",
-    ];
-    for (const candidate of winOnPath) {
-      try { if (await fsp.exists(candidate)) return candidate; } catch { /* continue */ }
-    }
-  }
+  // nsh resolves an executable name through PATH by its exact file name (it
+  // does not try Windows' PATHEXT), and the Windows build is pcrc-server.exe:
+  // the installer puts it on PATH in the install folder next to the app.
+  if (process.platform === "windows") return "pcrc-server.exe";
   // App-bundle resources are not on PATH and are granted as absolute paths.
   const bundled = [
     "/Applications/PC Remote Control.app/Contents/Resources/pcrc-server",
@@ -288,6 +280,12 @@ export async function start(): Promise<void> {
         "error",
         "Cannot launch the binary: not granted. Install it on PATH as `pcrc-server` (e.g. ~/.local/bin) or add its absolute path to ui/nsh.json capabilities.process.execute.",
         12000,
+      );
+    } else if (process.platform === "windows" && msg.includes("was not found in the host PATH")) {
+      notify(
+        "error",
+        "Cannot find pcrc-server.exe. Re-run the Windows installer (it puts the server next to the app and on PATH), or add that folder to PATH, then restart.",
+        14000,
       );
     } else {
       notify("error", `Cannot start the server: ${msg}`, 10000);

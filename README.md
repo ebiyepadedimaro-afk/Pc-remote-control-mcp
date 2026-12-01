@@ -63,8 +63,9 @@ The server listens on `127.0.0.1:8080` by default. Its config lives at
 `~/.config/pc-remote-control-mcp/config.json` (`%APPDATA%` on Windows,
 `~/Library/Application Support` on macOS).
 
-The desktop app finds `pcrc-server` on `PATH` when it starts. To use a different binary, set its absolute path in the
-app's Settings; an absolute path must also be listed in `ui/nsh.json`
+The desktop app finds `pcrc-server` on `PATH` when it starts (`pcrc-server.exe` on Windows: nsh matches an
+executable name by its exact file name, so the installer's folder on `PATH` lets it start). To use a different binary,
+set its absolute path in the app's Settings; an absolute path must also be listed in `ui/nsh.json`
 (`capabilities.process.execute`), because nsh sandboxes child processes.
 
 ## Install from GitHub Releases

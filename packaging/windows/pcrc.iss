@@ -51,6 +51,19 @@ Filename: "{app}\PCRemoteControl.exe"; Description: "Launch PC Remote Control"; 
 Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Check: NeedsAddPath('{app}'); Flags: preservestringtype
 
 [Code]
+var
+  UserPathBeforeInstall: String;
+
+function SetEnvironmentVariableW(lpName, lpValue: String): Boolean;
+  external 'SetEnvironmentVariableW@kernel32.dll stdcall';
+
+function InitializeSetup(): Boolean;
+begin
+  if not RegQueryStringValue(HKEY_CURRENT_USER, 'Environment', 'Path', UserPathBeforeInstall) then
+    UserPathBeforeInstall := '';
+  Result := True;
+end;
+
 function NeedsAddPath(Param: string): Boolean;
 var
   OrigPath: string;
@@ -61,4 +74,25 @@ begin
     exit;
   end;
   Result := Pos(';' + ExpandConstant(Param) + ';', ';' + OrigPath + ';') = 0;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  AppPath: String;
+  ProcPath: String;
+begin
+  if CurStep <> ssPostInstall then
+    exit;
+  // With no user PATH, "{olddata};{app}" would begin with an empty entry,
+  // which Windows may treat as the current directory: write it clean.
+  if Trim(UserPathBeforeInstall) = '' then
+    RegWriteExpandStringValue(HKEY_CURRENT_USER, 'Environment', 'Path', ExpandConstant('{app}'));
+  // [Run] starts the app from this installer process, whose environment
+  // predates the [Registry] PATH update above. Give the app this install
+  // folder on its PATH so it finds pcrc-server.exe on its first launch.
+  AppPath := ExpandConstant('{app}');
+  ProcPath := ExpandConstant('{env:PATH}');
+  if ProcPath <> '' then
+    AppPath := AppPath + ';' + ProcPath;
+  SetEnvironmentVariableW('PATH', AppPath);
 end;
