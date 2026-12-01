@@ -105,6 +105,18 @@ export async function detectBinary(): Promise<string> {
       // not readable/allowed; try the next one
     }
   }
+  // On Windows the installer puts pcrc-server.exe alongside the GUI app
+  // and adds that directory to PATH. Look for it in common locations.
+  if (process.platform === "win32") {
+    const winOnPath = [
+      `${home}\\AppData\\Local\\PC Remote Control\\pcrc-server.exe`,
+      "C:\\Program Files\\PC Remote Control\\pcrc-server.exe",
+      "C:\\Program Files (x86)\\PC Remote Control\\pcrc-server.exe",
+    ];
+    for (const candidate of winOnPath) {
+      try { if (await fsp.exists(candidate)) return candidate; } catch { /* continue */ }
+    }
+  }
   // App-bundle resources are not on PATH and are granted as absolute paths.
   const bundled = [
     "/Applications/PC Remote Control.app/Contents/Resources/pcrc-server",
